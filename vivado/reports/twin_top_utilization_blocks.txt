@@ -1,0 +1,37 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+---------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2025.2 (lin64) Build 6299465 Fri Nov 14 12:34:56 MST 2025
+| Date         : Mon Dec 28 15:54:59 2026
+| Command      : report_utilization -hierarchical -file out/twin_top/utilization_blocks.txt
+| Design       : twin_top
+| Device       : xc7a100tcsg324-1
+| Speed File   : -1
+| Design State : Routed
+---------------------------------------------------------------------------------------------------------------------------------------------
+
+Utilization Design Information
+
+Table of Contents
+-----------------
+1. Utilization by Hierarchy
+
+1. Utilization by Hierarchy
+---------------------------
+
++---------------+---------------------+------------+------------+---------+------+-----+--------+--------+------------+
+|    Instance   |        Module       | Total LUTs | Logic LUTs | LUTRAMs | SRLs | FFs | RAMB36 | RAMB18 | DSP Blocks |
++---------------+---------------------+------------+------------+---------+------+-----+--------+--------+------------+
+| twin_top      |               (top) |        476 |        476 |       0 |    0 | 428 |      0 |      1 |          0 |
+|   (twin_top)  |               (top) |          4 |          4 |       0 |    0 | 106 |      0 |      0 |          0 |
+|   u_event     | presented_radiation |         89 |         89 |       0 |    0 | 129 |      0 |      0 |          0 |
+|     (u_event) | presented_radiation |         57 |         57 |       0 |    0 |   1 |      0 |      0 |          0 |
+|     u_rng     |         xorshift128 |         32 |         32 |       0 |    0 | 128 |      0 |      0 |          0 |
+|   u_man       |      manual_trigger |        134 |        134 |       0 |    0 |  26 |      0 |      0 |          0 |
+|     u_op      |          one_pulser |        106 |        106 |       0 |    0 |   2 |      0 |      0 |          0 |
+|   u_pulse     |     pulse_generator |        130 |        130 |       0 |    0 |  38 |      0 |      1 |          0 |
+|     u_iir     |       iir_pulse_gen |        113 |        113 |       0 |    0 |  26 |      0 |      0 |          0 |
+|   u_rate      |   radiation_control |        119 |        119 |       0 |    0 | 129 |      0 |      0 |          0 |
++---------------+---------------------+------------+------------+---------+------+-----+--------+--------+------------+
+* Note: The sum of lower-level cells may be larger than their parent cells total, due to cross-hierarchy LUT combining
+
+

@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this design, please cite this repository."
+type: software
+title: "PortalTwin: an FPGA-based digital twin of the detector signal of radiation portal monitors"
+authors:
+  - family-names: Demiraj
+    given-names: Gani
+    affiliation: "Polytechnic University of Tirana; Institute of Applied Nuclear Physics, University of Tirana"
+    orcid: "https://orcid.org/0009-0002-5419-5141"
+license: Apache-2.0
+repository-code: "https://github.com/stdganlogic/portaltwin"
+keywords:
+  - digital twin
+  - FPGA
+  - VHDL
+  - radiation portal monitor
+  - nuclear instrumentation

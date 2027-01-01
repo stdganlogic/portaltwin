@@ -1,0 +1,5 @@
+set_property MARK_DEBUG true [get_nets {pulse_out[*]}]
+set_property MARK_DEBUG true [get_nets trig]
+set_property MARK_DEBUG true [get_nets event]
+set_property MARK_DEBUG true [get_nets man_trig]
+set_property MARK_DEBUG true [get_nets trig_lost]
