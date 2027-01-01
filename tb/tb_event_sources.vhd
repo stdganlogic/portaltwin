@@ -9,7 +9,7 @@ end tb_event_sources;
 architecture sim of tb_event_sources is
   constant RATE: positive := 100_000;
   constant FCLK: real := 100.0e6;
-  constant DEAD_TIME: real := 2.57e-6;
+  constant DEAD_TIME: real := 2.56e-6;
   signal clk: std_logic := '0';
   signal rst: std_logic := '1';
   signal T: std_logic_vector(31 downto 0);

@@ -26,7 +26,7 @@ def xorshift(n, seeds=SEEDS):
 def ghdl(*args, **kw):
     return subprocess.run([GHDL, *args], cwd=BUILD, capture_output=True, text=True, **kw)
 
-def pattern(r, n=50_000_000, tau=257):
+def pattern(r, n=50_000_000, dead=256):
     T = M - (-((-r * M) // F))
     x, y, z, w = SEEDS
     high, groups, prev, acc, nxt = 0, 0, False, 0, -1
@@ -38,7 +38,7 @@ def pattern(r, n=50_000_000, tau=257):
                 groups += 1
             if k >= nxt:
                 acc += 1
-                nxt = k + tau
+                nxt = k + dead + 1
         prev = ev
         t = (x ^ (x << 11)) & M32
         x, y, z = y, z, w
@@ -48,7 +48,7 @@ def pattern(r, n=50_000_000, tau=257):
     return good, (f"   {r} counts/s: event clocks {high} (expected {exp:.0f}), "
                   f"mean group size {high / groups:.4f}; pulses accepted {acc} = "
                   f"{acc / exp:.3f} of the programmed rate (dead-time limit "
-                  f"1/(1 + r tau) = {1 / (1 + r * tau / F):.3f})")
+                  f"1/(1 + r tau) = {1 / (1 + r * dead / F):.3f})")
 
 def rtl_checks():
     ok = []

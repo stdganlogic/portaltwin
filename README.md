@@ -23,14 +23,14 @@ The output recorded on a Nexys A7-100T board is identical to the bit-exact model
 | Clock | 100 MHz, one output sample every 10 ns |
 | Resources on the Artix-7 100T | 476 LUTs (0.75 %), 428 flip-flops, one 18 kbit block RAM, no DSP blocks |
 | Count rates checked on the board | 80 to 65 535 counts/s |
-| Dead time | 257 clock cycles = 2.57 µs; measured on the board 2.56 to 2.58 µs |
-| Repeatability | the same sequence starts again after every reset (checked in simulation) |
+| Dead time | 256 clock cycles = 2.56 µs; measured on the board 2.56 to 2.58 µs |
+| Repeatability | the same sequence starts again after every reset (checked in simulation and on the board) |
 | Portability | VHDL-2008 with the IEEE libraries only, no vendor IP cores |
 
 ![Display of the board](docs/board_display.jpg)
 
 *Display of the board at 50 000 counts/s: 442 351 pulses in 10 s. The expected value,
-with the dead time, is 443 066.*
+with the dead time, is 443 262.*
 
 ## Quick start
 
@@ -68,10 +68,11 @@ All controls, ports and parameters are described in [docs/design.md](docs/design
 |---|---|
 | Rate control: 641 cases, and 302 values at 100 and 125 MHz | `tb/tb_radiation_control.vhd`, `tb/tb_rate_formula.vhd` |
 | Rate control against the first version | `tb/tb_rate_versions.vhd` |
+| Rate control, changes of the rate at any time | `tb/tb_rate_update.vhd` |
 | Random generator and event source | `checks/check_event_source.py` |
-| Statistical test of the events (bit-exact model): number, intervals, correlation and variance, 8 seed sets, 100 s each | `checks/check_event_statistics.py`, `checks/event_statistics.c` |
+| Statistical test of the events (bit-exact model): number, intervals, correlation and variance, 8 seed sets, 100 s each; coincidences between the seed sets | `checks/check_event_statistics.py`, `checks/event_statistics.c` |
 | Event source against the first version (LFSR) | `tb/tb_event_sources.vhd` |
-| Address generator and dead time | `tb/tb_addr_generator.vhd` |
+| Address generator and dead time | `tb/tb_addr_generator.vhd`, `tb/tb_dead_time.vhd` |
 | Pulse equation, ROM contents, shifts of the tail | `base/gen_pulse_rom.py` |
 | Tail and complete pulse against the model | `checks/check_iir.py`, `checks/check_pulse_generator.py` |
 | Push-button trigger | `tb/tb_one_pulser.vhd` |
@@ -79,6 +80,7 @@ All controls, ports and parameters are described in [docs/design.md](docs/design
 | Same sequence after a reset | `tb/tb_repeat.vhd` |
 | Resources and timing of the complete design | `vivado/reports/` |
 | Count rates and dead time on the board | `data/readings.csv`, `data/display_photos/`, `checks/dead_time.py` |
+| Board counts against the model, gate by gate | `data/readings.csv`, `checks/check_board_counts.py`, `checks/board_counts.c` |
 | Board output against the model | `data/ila_*.csv`, `checks/compare_ila.py` |
 
 Not included: the other blocks of the first version of the design, and the separate builds of

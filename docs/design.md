@@ -8,14 +8,16 @@ meter and the 7-segment display of the board.
 
 1. **`radiation_control`** converts the count rate *r* (counts/s) into a threshold
    *T* = (2³² − 1) − ⌈*r* (2³² − 1) / *f*⌉, where *f* is the clock frequency. It uses a sequential
-   divider. A new threshold is ready 34 clock cycles after a new rate.
+   divider. A new threshold is ready 34 clock cycles after a new rate, or after at most 66 if the
+   rate changes during a division.
 2. **`presented_radiation`** compares a 32-bit random number *u* with *T* in every clock cycle.
    An event occurs when *u* > *T*. The random numbers come from **`xorshift128`** (Marsaglia, 2003).
 3. **`manual_trigger`** gives one trigger for each press of a button. It contains **`debounce`**
    and **`one_pulser`**.
 4. **`pulse_generator`** produces one pulse for each accepted trigger:
    - **`addr_generator`** reads the 256 samples of the ROM. A trigger that arrives during the
-     readout is ignored and reported on `trig_lost`. The dead time is 257 clock cycles.
+     readout is ignored and reported on `trig_lost`. The dead time is 256 clock cycles, so two
+     pulses are at least 257 clock cycles apart.
    - **`pulse_shape_ROM`** (file `pulse_shape_generator.vhd`) contains the first 2.56 µs of the pulse.
    - **`iir_pulse_gen`** continues the tail after the last ROM sample until the output is
      exactly at the baseline.
@@ -53,7 +55,7 @@ is not:
 | First version, LFSR | 1988 | 1.97 | 0.44 |
 | Present version, xorshift128 | 1930 | 1.00 | 0.78 |
 
-With random events, the dead time of 2.57 µs alone gives 0.80.
+With random events, the dead time of 2.56 µs alone gives 0.80.
 
 ## Parameters
 

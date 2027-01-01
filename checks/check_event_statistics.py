@@ -1,3 +1,4 @@
+import itertools
 import os
 import pathlib
 import subprocess
@@ -12,6 +13,7 @@ BUILD = pathlib.Path(os.environ.get("BUILD", ROOT / "build"))
 EXE = BUILD / "event_statistics"
 M, F, N = 2**32 - 1, 10**8, 10**10
 RATES = (400, 3000, 10000, 65535)
+PART, WINDOW = 4 * 10**9, 256
 REC = np.dtype([("n", "<u8"), ("u", "<u4")])
 
 
@@ -57,15 +59,32 @@ def tests(ev, r, n):
     return res, len(t), disp, int((d == 1).sum()), len(d) * p
 
 
+def coincidences(a, b, w):
+    return int((np.searchsorted(b, a + w, side="right")
+                - np.searchsorted(b, a - np.minimum(a, w), side="left")).sum())
+
+
+def pair_tests(times, p):
+    z = []
+    for w in (0, WINDOW):
+        m = 2 * w + 1
+        mean = PART * m * p**2
+        sigma = np.sqrt(PART * (m * (p**2 - p**4) + 2 * m * (m - 1) * (p**3 - p**4)))
+        z.append([(coincidences(a, b, w) - mean) / sigma
+                  for a, b in itertools.combinations(times, 2)])
+    return np.array(z)
+
+
 def main():
     BUILD.mkdir(parents=True, exist_ok=True)
     subprocess.run([os.environ.get("CC", "cc"), "-O3", "-o", EXE, ROOT / "checks/event_statistics.c"], check=True)
     allp = []
     def job(s):
         ev = run("xs", N, s)
-        return [tests(ev, r, N) for r in RATES]
+        early = ev["n"][ev["n"] < PART].astype(np.uint32)
+        return [tests(ev, r, N) for r in RATES], early
     with ThreadPoolExecutor(4) as ex:
-        out = list(ex.map(job, seeds()))
+        out, times = zip(*ex.map(job, seeds()))
     for j, r in enumerate(RATES):
         rows = [o[j] for o in out]
         print(f"\nxorshift128, {r} counts/s: {sum(x[1] for x in rows)} events, expected "
@@ -82,6 +101,12 @@ def main():
           f"(expected {0.05 * len(allp):.0f})")
     limit = 0.01 / len(allp)
     ok = allp.min() > limit
+    z = pair_tests(times, (M - threshold(max(RATES))) / 2**32)
+    pair_limit = stats.norm.isf(0.005 / z.size)
+    print(f"{z.shape[1]} pairs of seed sets, {max(RATES)} counts/s, {PART / F:.0f} s: coincidences in the "
+          f"same clock differ by at most {abs(z[0]).max():.1f} sigma, within {WINDOW} clocks by at most "
+          f"{abs(z[1]).max():.1f} sigma, limit {pair_limit:.1f}")
+    ok = ok and abs(z).max() < pair_limit
     n = 10**9
     ev = run("lfsr", n, (0x00FA00AB, 0, 0, 0))
     for r in (3000, 65535):

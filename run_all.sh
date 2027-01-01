@@ -1,7 +1,7 @@
 #!/bin/sh
 cd "$(dirname "$0")" || exit 1; P=$(pwd)
 export GHDL="${GHDL:-ghdl}"; PY="${PYTHON:-python3}"; export MPLBACKEND=Agg
-TBS="tb_radiation_control tb_rate_formula tb_rate_versions tb_one_pulser tb_addr_generator tb_event_sources tb_bin2bcd tb_rate_meter tb_twin_top tb_twin_top_display tb_repeat"
+TBS="tb_radiation_control tb_rate_formula tb_rate_versions tb_rate_update tb_one_pulser tb_addr_generator tb_dead_time tb_event_sources tb_bin2bcd tb_rate_meter tb_twin_top tb_twin_top_display tb_repeat"
 mkdir -p build/events build/pulse; rm -f build/failed build/*.log build/work-obj08.cf; cd build || exit 1
 "$GHDL" -i --std=08 "$P"/rtl/*.vhd "$P"/rtl_first_version/*.vhd "$P"/tb/*.vhd || exit 1
 for t in $TBS; do "$GHDL" -m --std=08 $t > $t.log 2>&1 || { cat $t.log; exit 1; }; done
@@ -16,6 +16,7 @@ for f in ila_man_trig ila_trig; do
 done
 job dead_time "$PY" "$P/checks/dead_time.py" &
 wait
+job check_board_counts env BUILD="$P/build" "$PY" "$P/checks/check_board_counts.py"
 job check_event_statistics env BUILD="$P/build" "$PY" "$P/checks/check_event_statistics.py"
 grep -h "ALL TESTS\|errors\|mismatches\|identical\|differ\|RTL = model\|complete gates\|of the rate" *.log | sed 's/.*report note): //'
 if [ -f failed ]; then echo "FAILED:"; cat failed; for n in $(cat failed); do tail -5 "$n.log"; done; exit 1; fi

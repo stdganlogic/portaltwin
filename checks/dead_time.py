@@ -3,7 +3,7 @@ import csv
 import pathlib
 import numpy as np
 
-TAU, GATE = 2.57e-6, 10.0
+TAU, GATE = 2.56e-6, 10.0
 rows = csv.DictReader(open(pathlib.Path(__file__).resolve().parents[1] / "data/readings.csv", newline=""))
 gates = collections.defaultdict(dict)
 for r in rows:

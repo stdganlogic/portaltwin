@@ -6,7 +6,7 @@ entity tb_addr_generator is
 end tb_addr_generator;
 
 architecture sim of tb_addr_generator is
-  constant DEAD: positive := 257;
+  constant DEAD: positive := 256;
   signal clk: std_logic := '0';
   signal rst: std_logic := '1';
   signal trig, mt1, mt2, lost: std_logic := '0';
@@ -39,7 +39,7 @@ begin
       if hit then trig <= '1'; else trig <= '0'; end if;
       wait for 1 ns;
 
-      busy := start >= 0 and k - start < DEAD;
+      busy := start >= 0 and k - start <= DEAD;
       if start < 0 then addr := 0;
       elsif busy and k > start then addr := k - start - 1;
       else addr := 255;

@@ -8,7 +8,7 @@ entity tb_twin_top is
 end tb_twin_top;
 
 architecture sim of tb_twin_top is
-  constant DEAD: positive := 257;
+  constant DEAD: positive := 256;
   constant FCLK: real := 100.0e6;
   signal clk: std_logic := '0';
   signal resetn: std_logic := '0';
@@ -44,7 +44,7 @@ begin
     variable prev: std_logic_vector(9 downto 0) := (others => '0');
     variable prev_rst: std_logic := '1';
     variable k, ne, np, nl, errors: natural := 0;
-    variable last: integer := -DEAD;
+    variable last: integer := -DEAD - 1;
     variable mean: real;
 
     procedure err(msg: string) is
@@ -73,8 +73,8 @@ begin
       prev_thr := unsigned(thr);
       prev := pout(11 downto 2);
       prev_rst := rst_i;
-      if acc = '1' and k - last < DEAD then err("pulse in the dead time"); end if;
-      if lost = '1' and k - last >= DEAD then err("event lost outside the dead time"); end if;
+      if acc = '1' and k - last <= DEAD then err("pulse in the dead time"); end if;
+      if lost = '1' and k - last > DEAD then err("event lost outside the dead time"); end if;
       if acc = '1' then last := k; end if;
       if ev = '1'   then ne := ne + 1; end if;
       if acc = '1'  then np := np + 1; end if;

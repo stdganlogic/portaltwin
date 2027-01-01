@@ -21,7 +21,7 @@ The number is the count in the last gate of 10 s. The board appears rotated in t
 | `switch_rate_in_photo` | rate set on the switches, in counts/s |
 | `quantity`, `value` | reading |
 | `status` | see below |
-| `expected`, `sigma`, `difference_sigma` | expected count with the dead time of 2.57 µs, its statistical uncertainty, and the difference in units of this uncertainty |
+| `expected`, `sigma`, `difference_sigma` | expected count with the dead time of 2.56 µs, its statistical uncertainty, and the difference in units of this uncertainty |
 | `gate_in_run` | name of the gate; photos with the same name show the same gate |
 
 | Status | Meaning |
@@ -33,6 +33,13 @@ The number is the count in the last gate of 10 s. The board appears rotated in t
 | `partly_visible` | the number cannot be read completely; not used |
 
 `checks/dead_time.py` calculates the mean values and the dead time from this table.
+`checks/check_board_counts.py` compares the readings with the bit-exact model, gate by gate after
+the reset. All readings at 80, 10 000, 50 000 and 65 535 counts/s are identical to the model. The
+rate of 256 counts/s was set with a single switch, which later showed a faulty contact.
+
+The measurements were made with an earlier build that had another display driver (750 LUTs, margin
+0.82 ns). The published build uses 751 LUTs and has a margin of 1.01 ns. All other blocks are
+identical.
 
 The photos were reduced in size and their metadata was removed. The numbers were not changed.
 
